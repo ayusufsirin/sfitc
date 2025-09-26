@@ -13,6 +13,7 @@ Panels:
         - /ZED RTABMap1
         - /ZED RTABMap1/Odometry1
         - /PG RTABMap1
+        - /PG RTABMap1/Odometry1
         - /PG RTABMap1/Odometry1/Shape1
       Splitter Ratio: 0.5907257795333862
     Tree Height: 361
@@ -713,7 +714,7 @@ Visualization Manager:
             Shaft Length: 1
             Shaft Radius: 0.05000000074505806
             Value: Arrow
-          Topic: /zed/rtabmap/odom90
+          Topic: /zed/rtabmap/odom
           Unreliable: false
           Value: true
       Enabled: true
@@ -876,12 +877,42 @@ Visualization Manager:
       Enabled: true
       Name: PG RTABMap
     - Class: rviz/TF
-      Enabled: false
+      Enabled: true
       Filter (blacklist): ""
       Filter (whitelist): ""
       Frame Timeout: 15
       Frames:
         All Enabled: true
+        base_link:
+          Value: true
+        flir_adk:
+          Value: true
+        flir_blackfly:
+          Value: true
+        gps_rtk:
+          Value: true
+        map:
+          Value: true
+        mapir:
+          Value: true
+        microstrain_link:
+          Value: true
+        odom:
+          Value: true
+        rtk_path_frame:
+          Value: true
+        velodyne:
+          Value: true
+        zed2i_base_link:
+          Value: true
+        zed2i_imu_link:
+          Value: true
+        zed2i_left_camera_optical_frame:
+          Value: true
+        zed2i_rgb_left:
+          Value: true
+        zed2i_rgb_right:
+          Value: true
       Marker Alpha: 1
       Marker Scale: 1
       Name: TF
@@ -889,9 +920,29 @@ Visualization Manager:
       Show Axes: true
       Show Names: true
       Tree:
-        {}
+        map:
+          odom:
+            base_link:
+              velodyne:
+                flir_blackfly:
+                  microstrain_link:
+                    {}
+                  zed2i_base_link:
+                    zed2i_imu_link:
+                      {}
+                    zed2i_left_camera_optical_frame:
+                      {}
+                    zed2i_rgb_left:
+                      zed2i_rgb_right:
+                        flir_adk:
+                          mapir:
+                            {}
+                gps_rtk:
+                  {}
+          rtk_path_frame:
+            {}
       Update Interval: 0
-      Value: false
+      Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
@@ -920,7 +971,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 359.5733947753906
+      Distance: 26.167665481567383
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -928,17 +979,17 @@ Visualization Manager:
         Value: false
       Field of View: 0.7853981852531433
       Focal Point:
-        X: -29.391220092773438
-        Y: -89.60034942626953
-        Z: -10.675338745117188
+        X: 5.4956183433532715
+        Y: -2.004270553588867
+        Z: 3.651728630065918
       Focal Shape Fixed Size: false
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.3197964131832123
+      Pitch: 0.9203981161117554
       Target Frame: <Fixed Frame>
-      Yaw: 3.2507827281951904
+      Yaw: 3.4003987312316895
     Saved: ~
 Window Geometry:
   Displays:

@@ -1,26 +1,133 @@
 <launch>
-  <arg name="rviz" default="true" />
+    <!-- Set global log level -->
+    <env name="ROSCONSOLE_CONFIG_FILE" value="$(find sfitc)/config/rosconsole.config"/>
 
-  <node pkg="sfitc" type="lu.py" name="lidar_upsample" output="screen">
-    <param name="in"  value="/imu/data"/>
-    <param name="out" value="/imu/data_fixed"/>
-    <param name="imu_frame" value="imu_link"/>
-  </node>
+    <arg name="rviz" default="true"/>
 
-  <!-- Static transform -->
-  <node pkg="tf2_ros" type="static_transform_publisher" name="imu_to_base"
-        args="0 0 0  0 0 0 1  base_link imu_link"/>
-  <node pkg="tf2_ros" type="static_transform_publisher" name="velodyne_to_base"
-        args="0 0 0  0 0 0 1  base_link velodyne"/>
+    <param name="/use_sim_time" value="true"/>
 
-  <!-- EKF -->
-  <node pkg="robot_localization" type="ekf_localization_node" name="ekf_odom" output="screen">
-    <rosparam command="load" file="$(find imu2odom)/config/ekf_odom.yaml"/>
-    <remap from="/odometry/filtered" to="/odom"/>
-  </node>
+    <node pkg="sfitc" type="lu.py" name="lidar_upsample" output="screen">
+        <rosparam command="load" file="$(find sfitc)/config/lu.yaml"/>
+    </node>
 
-  <group if="$(arg rviz)">
-    <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz" args="-d $(find imu2odom)/rviz_cfg/odom.rviz" />
-  </group>
+    <node pkg="sfitc" type="pg.py" name="papoulish_gerchberg" output="screen">
+        <rosparam command="load" file="$(find sfitc)/config/pg.yaml"/>
+    </node>
+
+    <!-- Odometry to transform -->
+    <node pkg="sfitc" type="odom_to_tf.py" name="odom_to_tf" output="screen">
+        <param name="odom_topic" value="/jackal_velocity_controller/odom"/>
+        <param name="odom_frame" value="odom"/>
+        <param name="base_frame" value="base_link"/>
+        <param name="rate_hz" value="200.0"/>
+        <param name="mode" value="predict"/>
+    </node>
+
+    <!-- Static transform -->
+    <node name="transform_map_to_odom" pkg="tf" type="static_transform_publisher" args="0 0 0 0 0 0 map odom 100"/>
+    <node name="transform_base_link_to_velodyne" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.0400  0.0000  0.3787  0.0000 0.0000  0.0000  1.0000  base_link        velodyne"/>
+    <node name="transform_velodyne_to_gps_rtk" pkg="tf2_ros" type="static_transform_publisher"
+          args="-0.2200 0.0000  0.1530  0.0000 0.0000  0.0000  1.0000  velodyne         gps_rtk"/>
+    <node name="transform_map_to_rtk_path_frame" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.0000  0.0000  0.0000  0.0000 0.0000  0.0000  1.0000   map              rtk_path_frame"/>
+    <node name="transform_velodyne_to_flir_blackfly" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.2178  0.0049  -0.0645 0.5076 -0.4989 0.4960  -0.4974 velodyne         flir_blackfly"/>
+    <node name="transform_flir_blackfly_to_microstrain_link" pkg="tf2_ros" type="static_transform_publisher"
+          args="-0.0061 0.0157  -0.1895 0.4987 0.5050  -0.4987 0.4977  flir_blackfly    microstrain_link"/>
+    <node name="transform_flir_blackfly_to_zed2i_base_link" pkg="tf2_ros" type="static_transform_publisher"
+          args="-0.0663 0.0956  -0.0161 0.0020 -0.0081 0.0031  1.0000  flir_blackfly    zed2i_base_link"/>
+    <node name="transform_zed2i_base_link_to_zed2i_rgb_left" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.0000  0.0000  0.0000 0.0000 0.0000 0.0000  1.0000     zed2i_base_link  zed2i_rgb_left"/>
+    <node name="transform_zed2i_base_link_to_zed2i_left_camera_optical_frame" pkg="tf2_ros"
+          type="static_transform_publisher"
+          args="0.0000  0.0000  0.0000 0.0000 0.0000 0.0000  1.0000     zed2i_base_link  zed2i_left_camera_optical_frame"/>
+    <node name="transform_zed2i_base_link_to_zed2i_imu_link" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.0000 0.0000  0.0000 0.0000 0.0000 0.0000  1.0000     zed2i_base_link  zed2i_imu_link"/>
+    <node name="transform_zed2i_rgb_left_to_zed2i_rgb_right" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.1198  -0.0003 -0.0046 0.0013 0.0013  0.0000  1.0000  zed2i_rgb_left   zed2i_rgb_right"/>
+    <node name="transform_zed2i_rgb_right_to_flir_adk" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.0251  -0.0948 -0.0203 0.0026 -0.0032 0.0059  1.0000  zed2i_rgb_right  flir_adk"/>
+    <node name="transform_flir_adk_to_mapir" pkg="tf2_ros" type="static_transform_publisher"
+          args="-0.1608 -0.0046 -0.0138 0.0028 0.0186  -0.0094 0.9998  flir_adk         mapir"/>
+
+    <!-- Select which camera's topics to use -->
+    <arg name="use_zed" default="true"/>
+    <arg name="use_pg" default="false"/>
+
+    <!-- Common RTAB-Map behavior -->
+    <arg name="frame_id" default="base_link"/>
+    <arg name="odom_frame_id" default="odom"/>
+    <arg name="use_sim_time" default="true"/>
+    <arg name="approx_sync" default="true"/>
+    <arg name="approx_sync_max_interval" default="0.05"/>
+    <arg name="wait_imu_to_init" default="true"/>
+    <arg name="publish_tf_odom" default="false"/>
+    <arg name="publish_tf_map" default="false"/>
+
+    <!-- Keep separate DBs per camera (optional) -->
+    <arg name="rtabmap_args_zed" default="--delete_db_on_start --database_path=/tmp/zed_raw.db"/>
+    <arg name="rtabmap_args_pg" default="--delete_db_on_start --database_path=/tmp/pg_raw.db"/>
+
+    <!-- ZED path -->
+    <group if="$(arg use_zed)" ns="zed">
+        <!-- Load shared RTAB-Map params once -->
+        <rosparam command="load" file="$(find sfitc)/config/rtabmap_common.yaml" ns="rtabmap"/>
+
+        <include file="$(find rtabmap_launch)/launch/rtabmap.launch">
+            <!-- ZED topics -->
+            <arg name="rgb_topic" value="/zed2i/zed_node/left/image_rect_color"/>
+            <arg name="depth_topic" value="/zed2i/zed_node/depth/depth_registered"/>
+            <arg name="camera_info_topic" value="/zed2i/zed_node/left/camera_info"/>
+            <arg name="depth_camera_info_topic" value="/zed2i/zed_node/depth/camera_info"/>
+            <arg name="imu_topic" value="/zed2i/zed_node/imu/data"/>
+
+            <!-- Common behavior -->
+            <arg name="frame_id" value="$(arg frame_id)"/>
+            <arg name="odom_frame_id" value="$(arg odom_frame_id)"/>
+            <arg name="use_sim_time" value="$(arg use_sim_time)"/>
+            <arg name="approx_sync" value="$(arg approx_sync)"/>
+            <arg name="approx_sync_max_interval" value="$(arg approx_sync_max_interval)"/>
+            <arg name="wait_imu_to_init" value="$(arg wait_imu_to_init)"/>
+            <arg name="publish_tf_odom" value="$(arg publish_tf_odom)"/>
+            <arg name="publish_tf_map" value="$(arg publish_tf_map)"/>
+            <arg name="visual_odometry" value="true"/>
+
+            <!-- CLI-only extras -->
+            <arg name="rtabmap_args" value="$(arg rtabmap_args_zed)"/>
+        </include>
+    </group>
+
+    <!-- PG path -->
+    <group if="$(arg use_pg)" ns="pg">
+        <rosparam command="load" file="$(find sfitc)/config/rtabmap_common.yaml" ns="rtabmap"/>
+
+        <include file="$(find rtabmap_launch)/launch/rtabmap.launch">
+            <!-- PG topics (your custom ones) -->
+            <arg name="rgb_topic" value="/islam/pg_rgb"/>
+            <arg name="depth_topic" value="/islam/pg_depth"/>
+            <!-- You used ZED2i info/IMU with PG in your command; keeping that here -->
+            <arg name="camera_info_topic" value="/zed2i/zed_node/left/camera_info"/>
+            <arg name="depth_camera_info_topic" value="/zed2i/zed_node/depth/camera_info"/>
+            <arg name="imu_topic" value="/zed2i/zed_node/imu/data"/>
+
+            <!-- Common behavior -->
+            <arg name="frame_id" value="$(arg frame_id)"/>
+            <arg name="odom_frame_id" value="$(arg odom_frame_id)"/>
+            <arg name="use_sim_time" value="$(arg use_sim_time)"/>
+            <arg name="approx_sync" value="$(arg approx_sync)"/>
+            <arg name="approx_sync_max_interval" value="$(arg approx_sync_max_interval)"/>
+            <arg name="wait_imu_to_init" value="$(arg wait_imu_to_init)"/>
+            <arg name="publish_tf_odom" value="$(arg publish_tf_odom)"/>
+            <arg name="publish_tf_map" value="$(arg publish_tf_map)"/>
+            <arg name="visual_odometry" value="true"/>
+
+            <arg name="rtabmap_args" value="$(arg rtabmap_args_pg)"/>
+        </include>
+    </group>
+
+    <group if="$(arg rviz)">
+        <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz" args="-d $(find sfitc)/rviz_cfg/rtabmap.rviz"/>
+    </group>
 
 </launch>

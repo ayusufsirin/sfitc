@@ -17,17 +17,6 @@ import tf.transformations as transformations
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import PointCloud2
 
-PC_HISTORY_SIZE = 10
-PC_TOPIC = '/velodyne_points'
-ODOM_TOPIC = '/jackal_velocity_controller/odom'
-
-PUBLISH_SUBTOPICS = False
-
-TRANSFORMED_POINT_CLOUD = '/transformed_point_cloud'
-CUMULATIVE_POINT_CLOUD = '/cumulative_point_cloud'
-CUMULATIVE_ORIGIN_POINT_CLOUD = '/cumulative_origin_point_cloud'
-
-rospy.set_param('/use_sim_time', True)
 
 # %% Faster PC creation from NP
 def create_cloud_from_np(header, fields, np_array):
@@ -55,6 +44,23 @@ def create_cloud_from_np(header, fields, np_array):
 
 class PointCloudTransformer:
     def __init__(self):
+        self.pc_history_size = rospy.get_param("~pc_history_size", 10)
+        self.pc_topic = rospy.get_param("~pc_topic", "/velodyne_points")
+        self.odom_topic = rospy.get_param("~odom_topic", "/jackal_velocity_controller/odom")
+        self.odom_topic = rospy.get_param("~odom_topic_transformed", "/jackal_velocity_controller/odom")
+        self.publish_subtopics = rospy.get_param("~publish_subtopics", False)
+        self.transformed_point_cloud = rospy.get_param("~point_cloud_transformed", "/transformed_point_cloud")
+        self.cumulative_point_cloud = rospy.get_param("~point_cloud_cumulative", "/cumulative_point_cloud")
+        self.cumulative_origin_point_cloud = rospy.get_param("~point_cloud_cumulative_origin",
+                                                             "/cumulative_origin_point_cloud")
+
+        rospy.loginfo(
+            f"Params: pc_history_size={self.pc_history_size}, pc_topic={self.pc_topic}, odom_topic={self.odom_topic}")
+        rospy.loginfo(f"Publish Subtopics: {self.publish_subtopics}")
+        rospy.loginfo(f"Transformed Point Cloud: {self.transformed_point_cloud}")
+        rospy.loginfo(f"Cumulative Point Cloud: {self.cumulative_point_cloud}")
+        rospy.loginfo(f"Cumulative Origin Point Cloud: {self.cumulative_origin_point_cloud}")
+
         # Create a unique log file name with timestamp
         self.processing_times = deque(maxlen=100)
         self.input_timestamps = deque(maxlen=100)
@@ -99,8 +105,8 @@ class PointCloudTransformer:
 
         # Initialize deques to store cumulative transformed points with a maximum length
         # This prevents unbounded memory growth by keeping only the most recent PC_HISTORY_SIZE point clouds.
-        self.cumulative_points = deque(maxlen=PC_HISTORY_SIZE)
-        self.cumulative_origin_points = deque(maxlen=PC_HISTORY_SIZE)
+        self.cumulative_points = deque(maxlen=self.pc_history_size)
+        self.cumulative_origin_points = deque(maxlen=self.pc_history_size)
 
         # Threading queue
         self.msg_queue = queue.Queue(maxsize=100)
@@ -111,20 +117,20 @@ class PointCloudTransformer:
         self.worker_thread.start()
 
         # Initialize subscribers
-        pc_sub = message_filters.Subscriber(PC_TOPIC, PointCloud2)
-        odom_sub = message_filters.Subscriber(ODOM_TOPIC, Odometry)
+        pc_sub = message_filters.Subscriber(self.pc_topic, PointCloud2)
+        odom_sub = message_filters.Subscriber(self.odom_topic, Odometry)
 
         # ApproximateTime synchronizer
         ts = message_filters.ApproximateTimeSynchronizer([pc_sub, odom_sub], queue_size=10, slop=0.1, reset=True)
         ts.registerCallback(self.synced_callback)
 
         # Initialize publishers
-        if PUBLISH_SUBTOPICS:
-            self.point_cloud_pub = rospy.Publisher(TRANSFORMED_POINT_CLOUD, PointCloud2, queue_size=10)
-            self.cumulative_cloud_pub = rospy.Publisher(CUMULATIVE_POINT_CLOUD, PointCloud2, queue_size=10)
+        if self.publish_subtopics:
+            self.point_cloud_pub = rospy.Publisher(self.transformed_point_cloud, PointCloud2, queue_size=10)
+            self.cumulative_cloud_pub = rospy.Publisher(self.cumulative_point_cloud, PointCloud2, queue_size=10)
             self.odom_pub = rospy.Publisher('/transformed_odom', Odometry, queue_size=10)
-        self.cumulative_origin_cloud_pub = rospy.Publisher(CUMULATIVE_ORIGIN_POINT_CLOUD, PointCloud2,
-                                                           queue_size=10)  # NEW PUBLISHER
+        self.cumulative_origin_cloud_pub = rospy.Publisher(self.cumulative_origin_point_cloud, PointCloud2,
+                                                           queue_size=10)
 
     def calculate_rate(self, timestamps):
         if len(timestamps) < 2:
@@ -162,7 +168,7 @@ class PointCloudTransformer:
                 pc_callback_stats = self.point_cloud_callback(point_cloud_msg, translation, rotation)
                 pc_callback_duration_ms = (time.time() - pc_callback_start_time) * 1000.0
 
-                if PUBLISH_SUBTOPICS:
+                if self.publish_subtopics:
                     transformed_odom_msg.header.stamp = rospy.get_rostime().now()
                     self.odom_pub.publish(transformed_odom_msg)
 
@@ -253,14 +259,14 @@ class PointCloudTransformer:
         # %% Step 4: Create and publish transformed point cloud
         pc_create_start_time = time.time()
         transformed_msg = None
-        if PUBLISH_SUBTOPICS:
+        if self.publish_subtopics:
             transformed_msg = create_cloud_from_np(
                 point_cloud_msg.header,
                 point_cloud_msg.fields,
                 transformed_points
             )
         pc_create_duration_ms = (time.time() - pc_create_start_time) * 1000.0
-        if PUBLISH_SUBTOPICS:
+        if self.publish_subtopics:
             transformed_msg.header.stamp = rospy.get_rostime().now()
             self.point_cloud_pub.publish(transformed_msg)
 
@@ -270,14 +276,14 @@ class PointCloudTransformer:
         points_cumulative_transformed = np.vstack(self.cumulative_points)
         cumulative_points_create_cloud_start_time = time.time()
         cumulative_msg = None
-        if PUBLISH_SUBTOPICS:
+        if self.publish_subtopics:
             cumulative_msg = create_cloud_from_np(
                 point_cloud_msg.header,
                 point_cloud_msg.fields,
                 points_cumulative_transformed
             )
         cumulative_points_create_cloud_duration_ms = (time.time() - cumulative_points_create_cloud_start_time) * 1000.0
-        if PUBLISH_SUBTOPICS:
+        if self.publish_subtopics:
             cumulative_msg.header.stamp = rospy.get_rostime().now()
             self.cumulative_cloud_pub.publish(cumulative_msg)
         cumulative_points_duration_ms = (time.time() - cumulative_points_start_time) * 1000.0

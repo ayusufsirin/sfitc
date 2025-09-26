@@ -3,11 +3,11 @@ import rospy, tf2_ros, tf_conversions
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import TransformStamped
 
-_ODOM_TOPIC  = "/jackal_velocity_controller/odom"
-_ODOM_FRAME  = "odom"
-_BASE_FRAME  = "base_link"
-_RATE_HZ     = 200.0
-_MODE        = "predict"   # "predict" or "repeat"
+_ODOM_TOPIC  = rospy.get_param("~odom_topic", "/jackal_velocity_controller/odom")
+_ODOM_FRAME  = rospy.get_param("~odom_frame", "odom")
+_BASE_FRAME  = rospy.get_param("~base_frame", "base_link")
+_RATE_HZ     = rospy.get_param("~rate_hz", 200.0)
+_MODE        = rospy.get_param("~mode", "predict")   # "predict" or "repeat"
 
 _last_odom = None
 _last_now  = None

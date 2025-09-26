@@ -22,50 +22,50 @@ PUBLISH_PC = False
 PUBLISH_AUX = False
 
 # %%
-ZED_DEPTH_TOPIC = '/zed2i/zed_node/depth/depth_registered'  # '/islam/zed/depth'  # '/islam/zed_depth'
-ZED_CAMERA_INFO_TOPIC = '/zed2i/zed_node/depth/camera_info'  # '/islam/zed/camera_info'
-ZED_RGB_TOPIC = '/zed2i/zed_node/left/image_rect_color'  # '/islam/zed/rgb'
+ZED_DEPTH_TOPIC = rospy.get_param("~zed_depth_topic", '/zed2i/zed_node/depth/depth_registered')
+ZED_CAMERA_INFO_TOPIC = rospy.get_param("~zed_camera_info_topic", '/zed2i/zed_node/depth/camera_info')
+ZED_RGB_TOPIC = rospy.get_param("~zed_rgb_topic", '/zed2i/zed_node/left/image_rect_color')
 
-VLP_TOPIC = "/cumulative_origin_point_cloud"
+VLP_TOPIC = rospy.get_param("~vlp_topic", "/cumulative_origin_point_cloud")
 
-ODOM_TOPIC = '/jackal_velocity_controller/odom'
+ODOM_TOPIC = rospy.get_param("~odom_topic", '/jackal_velocity_controller/odom')
 
-VLP_DEPTH_TOPIC = "/islam/vlp_depth"
-PG_DEPTH_TOPIC = "/islam/pg_depth"
-PG_CAMERA_INFO_TOPIC = '/islam/pg_camera_info'
-PG_RGB_TOPIC = '/islam/pg_rgb'
-PG_ODOM_TOPIC = '/islam/pg_odom'
-PG_FUSED_PC_TOPIC = "/islam/pg_fused_pointcloud"
-ZED_PC_TOPIC = "/islam/zed_pointcloud"
-ZED_ORIGINAL_PC_TOPIC = "/islam/zed_original_pointcloud"
-VLP_FILTERED_PC_TOPIC = "/islam/vlp_filtered_pointcloud"
-VLP_DEBUG_PC_TOPIC = "/islam/vlp_debug_pointcloud"
+VLP_DEPTH_TOPIC = rospy.get_param("~vlp_depth_topic", "/islam/vlp_depth")
+PG_DEPTH_TOPIC = rospy.get_param("~pg_depth_topic", "/islam/pg_depth")
+PG_CAMERA_INFO_TOPIC = rospy.get_param("~pg_camera_info_topic", '/islam/pg_camera_info')
+PG_RGB_TOPIC = rospy.get_param("~pg_rgb_topic", '/islam/pg_rgb')
+PG_ODOM_TOPIC = rospy.get_param("~pg_odom_topic", '/islam/pg_odom')
+PG_FUSED_PC_TOPIC = rospy.get_param("~pg_fused_pc_topic", "/islam/pg_fused_pointcloud")
+ZED_PC_TOPIC = rospy.get_param("~zed_pc_topic", "/islam/zed_pointcloud")
+ZED_ORIGINAL_PC_TOPIC = rospy.get_param("~zed_original_pc_topic", "/islam/zed_original_pointcloud")
+VLP_FILTERED_PC_TOPIC = rospy.get_param("~vlp_filtered_pc_topic", "/islam/vlp_filtered_pointcloud")
+VLP_DEBUG_PC_TOPIC = rospy.get_param("~vlp_debug_pc_topic", "/islam/vlp_debug_pointcloud")
 
 # %% Algorithm parameters
-CURRENT_NCUTOFF = 0.16
-CURRENT_NCUTOFF_L = 0.08
-CURRENT_NCUTOFF_H = 0.08
-CURRENT_THRESHOLD = 10
-MORTAL_ROWS_TOP = 250 # 0  # 250
-MORTAL_ROWS_BOTTOM = 320 # 20  # 320
-MORTAL_COLUMNS_LEFT = 70 # 500  # 70
-MORTAL_COLUMNS_RIGHT = 10 # 80  # 10
-ZED_VLP_DIFF_MAX = 50.0
+CURRENT_NCUTOFF = rospy.get_param("~current_ncutoff", 0.16)
+CURRENT_NCUTOFF_L = rospy.get_param("~current_ncutoff_l", 0.08)
+CURRENT_NCUTOFF_H = rospy.get_param("~current_ncutoff_h", 0.08)
+CURRENT_THRESHOLD = rospy.get_param("~current_threshold", 10)
+MORTAL_ROWS_TOP = rospy.get_param("~mortal_rows_top", 250) # 0  # 250
+MORTAL_ROWS_BOTTOM = rospy.get_param("~mortal_rows_bottom", 320) # 20  # 320
+MORTAL_COLUMNS_LEFT = rospy.get_param("~mortal_columns_left", 70) # 500  # 70
+MORTAL_COLUMNS_RIGHT = rospy.get_param("~mortal_columns_right", 10) # 80  # 10
+ZED_VLP_DIFF_MAX = rospy.get_param("~zed_vlp_diff_max", 50.0)
 
 # %% Hardware specs
 # TODO: Check real specs
 
 # ZED_V = 376
 # ZED_H = 672
-ZED_H_ANGLE = 102
-ZED_V_ANGLE = 56
-ZED_MAX = 20
-ZED_MIN = 0
+ZED_H_ANGLE = rospy.get_param("zed_h_angle", 102)
+ZED_V_ANGLE = rospy.get_param("zed_v_angle", 56)
+ZED_MAX = rospy.get_param("zed_max", 20)
+ZED_MIN = rospy.get_param("zed_min", 0)
 
-LiDAR_V = 16
-LiDAR_ANGLE = 30.2  # 0.2 degree precaution TODO: Check if precaution is required and proper
-LIDAR_MAX = 40
-LIDAR_MIN = 0.5
+LiDAR_V = rospy.get_param("lidar_v", 16)
+LiDAR_ANGLE = rospy.get_param("lidar_angle", 30.2)  # 0.2 degree precaution TODO: Check if precaution is required and proper
+LIDAR_MAX = rospy.get_param("lidar_max", 40)
+LIDAR_MIN = rospy.get_param("lidar_min", 0.5)
 
 
 # %%
