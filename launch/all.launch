@@ -3,20 +3,34 @@
     <env name="ROSCONSOLE_CONFIG_FILE" value="$(find sfitc)/config/rosconsole.config"/>
 
     <arg name="rviz" default="true"/>
-
     <param name="/use_sim_time" value="true"/>
+
+    <arg name="lidar_topic" default="/velodyne_points"/>
+    <arg name="odom_topic" default="/jackal_velocity_controller/odom"/>
+    <arg name="imu_topic" default="/zed2i/zed_node/imu/data"/>
+    <arg name="zed_depth_topic" default="/zed2i/zed_node/depth/depth_registered"/>
+    <arg name="zed_depth_info_topic" default="/zed2i/zed_node/depth/camera_info"/>
+    <arg name="zed_rgb_topic" default="/zed2i/zed_node/left/image_rect_color"/>
+    <arg name="zed_rgb_info_topic" default="/zed2i/zed_node/left/camera_info"/>
 
     <node pkg="sfitc" type="lu.py" name="lidar_upsample" output="screen">
         <rosparam command="load" file="$(find sfitc)/config/lu.yaml"/>
+        <param name="zed_depth_topic" value="$(arg zed_depth_topic)"/>
+        <param name="zed_camera_info_topic" value="$(arg zed_depth_info_topic)"/>
+        <param name="zed_rgb_topic" value="$(arg zed_rgb_topic)"/>
+        <param name="vlp_topic" value="/cumulative_origin_point_cloud"/>
+        <param name="odom_topic" value="$(arg odom_topic)"/>
     </node>
 
     <node pkg="sfitc" type="pg.py" name="papoulish_gerchberg" output="screen">
         <rosparam command="load" file="$(find sfitc)/config/pg.yaml"/>
+        <param name="pc_topic" value="$(arg lidar_topic)"/>
+        <param name="odom_topic" value="$(arg odom_topic)"/>
     </node>
 
     <!-- Odometry to transform -->
     <node pkg="sfitc" type="odom_to_tf.py" name="odom_to_tf" output="screen">
-        <param name="odom_topic" value="/jackal_velocity_controller/odom"/>
+        <param name="odom_topic" value="$(arg odom_topic)"/>
         <param name="odom_frame" value="odom"/>
         <param name="base_frame" value="base_link"/>
         <param name="rate_hz" value="200.0"/>
@@ -55,16 +69,6 @@
     <arg name="use_zed" default="true"/>
     <arg name="use_pg" default="false"/>
 
-    <!-- Common RTAB-Map behavior -->
-    <arg name="frame_id" default="base_link"/>
-    <arg name="odom_frame_id" default="odom"/>
-    <arg name="use_sim_time" default="true"/>
-    <arg name="approx_sync" default="true"/>
-    <arg name="approx_sync_max_interval" default="0.05"/>
-    <arg name="wait_imu_to_init" default="true"/>
-    <arg name="publish_tf_odom" default="false"/>
-    <arg name="publish_tf_map" default="false"/>
-
     <!-- Keep separate DBs per camera (optional) -->
     <arg name="rtabmap_args_zed" default="--delete_db_on_start --database_path=/tmp/zed_raw.db"/>
     <arg name="rtabmap_args_pg" default="--delete_db_on_start --database_path=/tmp/pg_raw.db"/>
@@ -76,21 +80,21 @@
 
         <include file="$(find rtabmap_launch)/launch/rtabmap.launch">
             <!-- ZED topics -->
-            <arg name="rgb_topic" value="/zed2i/zed_node/left/image_rect_color"/>
-            <arg name="depth_topic" value="/zed2i/zed_node/depth/depth_registered"/>
-            <arg name="camera_info_topic" value="/zed2i/zed_node/left/camera_info"/>
-            <arg name="depth_camera_info_topic" value="/zed2i/zed_node/depth/camera_info"/>
-            <arg name="imu_topic" value="/zed2i/zed_node/imu/data"/>
+            <arg name="rgb_topic" value="$(arg zed_rgb_topic)"/>
+            <arg name="depth_topic" value="$(arg zed_depth_topic)"/>
+            <arg name="camera_info_topic" value="$(arg zed_rgb_info_topic)"/>
+            <arg name="depth_camera_info_topic" value="$(arg zed_depth_info_topic)"/>
+            <arg name="imu_topic" value="$(arg imu_topic)"/>
 
             <!-- Common behavior -->
-            <arg name="frame_id" value="$(arg frame_id)"/>
-            <arg name="odom_frame_id" value="$(arg odom_frame_id)"/>
-            <arg name="use_sim_time" value="$(arg use_sim_time)"/>
-            <arg name="approx_sync" value="$(arg approx_sync)"/>
-            <arg name="approx_sync_max_interval" value="$(arg approx_sync_max_interval)"/>
-            <arg name="wait_imu_to_init" value="$(arg wait_imu_to_init)"/>
-            <arg name="publish_tf_odom" value="$(arg publish_tf_odom)"/>
-            <arg name="publish_tf_map" value="$(arg publish_tf_map)"/>
+            <arg name="frame_id" value="base_link"/>
+            <arg name="odom_frame_id" value="odom"/>
+            <arg name="use_sim_time" value="true"/>
+            <arg name="approx_sync" value="true"/>
+            <arg name="approx_sync_max_interval" value="0.05"/>
+            <arg name="wait_imu_to_init" value="true"/>
+            <arg name="publish_tf_odom" value="false"/>
+            <arg name="publish_tf_map" value="false"/>
             <arg name="visual_odometry" value="true"/>
 
             <!-- CLI-only extras -->
@@ -107,19 +111,19 @@
             <arg name="rgb_topic" value="/islam/pg_rgb"/>
             <arg name="depth_topic" value="/islam/pg_depth"/>
             <!-- You used ZED2i info/IMU with PG in your command; keeping that here -->
-            <arg name="camera_info_topic" value="/zed2i/zed_node/left/camera_info"/>
-            <arg name="depth_camera_info_topic" value="/zed2i/zed_node/depth/camera_info"/>
-            <arg name="imu_topic" value="/zed2i/zed_node/imu/data"/>
+            <arg name="camera_info_topic" value="$(arg zed_rgb_info_topic)"/>
+            <arg name="depth_camera_info_topic" value="$(arg zed_depth_info_topic)"/>
+            <arg name="imu_topic" value="$(arg imu_topic)"/>
 
             <!-- Common behavior -->
-            <arg name="frame_id" value="$(arg frame_id)"/>
-            <arg name="odom_frame_id" value="$(arg odom_frame_id)"/>
-            <arg name="use_sim_time" value="$(arg use_sim_time)"/>
-            <arg name="approx_sync" value="$(arg approx_sync)"/>
-            <arg name="approx_sync_max_interval" value="$(arg approx_sync_max_interval)"/>
-            <arg name="wait_imu_to_init" value="$(arg wait_imu_to_init)"/>
-            <arg name="publish_tf_odom" value="$(arg publish_tf_odom)"/>
-            <arg name="publish_tf_map" value="$(arg publish_tf_map)"/>
+            <arg name="frame_id" value="base_link"/>
+            <arg name="odom_frame_id" value="odom"/>
+            <arg name="use_sim_time" value="true"/>
+            <arg name="approx_sync" value="true"/>
+            <arg name="approx_sync_max_interval" value="0.05"/>
+            <arg name="wait_imu_to_init" value="true"/>
+            <arg name="publish_tf_odom" value="false"/>
+            <arg name="publish_tf_map" value="false"/>
             <arg name="visual_odometry" value="true"/>
 
             <arg name="rtabmap_args" value="$(arg rtabmap_args_pg)"/>
