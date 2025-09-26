@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.0.2)
+project(sfitc)
+
+find_package(catkin REQUIRED COMPONENTS
+    rospy
+    roscpp
+    sensor_msgs
+    geometry_msgs
+    nav_msgs
+    tf2_ros
+)
+
+catkin_package()
+
+install(DIRECTORY
+    launch
+    config
+    DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+)
+
+catkin_install_python(PROGRAMS
+    scripts/pg.py
+    scripts/lu.py
+    scripts/odom_to_tf.py
+    DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
+
