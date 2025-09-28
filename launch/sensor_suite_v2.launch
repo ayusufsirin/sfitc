@@ -1,0 +1,21 @@
+<launch>
+    <include file="$(find sfitc)/launch/sync_camera_info_from_image.launch">
+        <arg name="image_topic" default="/zed2i/zed_node/left_raw/image_raw_color"/>
+        <arg name="camera_info_topic" default="/zed2i/zed_node/left/camera_info"/>
+        <arg name="node_name" default="rgb_info_pub"/>
+    </include>
+    <include file="$(find sfitc)/launch/sync_camera_info_from_image.launch">
+        <arg name="image_topic" default="/zed2i/zed_node/depth/depth_registered"/>
+        <arg name="camera_info_topic" default="/zed2i/zed_node/depth/camera_info"/>
+        <arg name="node_name" default="depth_info_pub"/>
+    </include>
+    <include file="$(find sfitc)/launch/all.launch">
+        <arg name="lidar_topic" default="/velodyne_points"/>
+        <arg name="odom_topic" default="/zed2i/zed_node/odom"/>
+        <arg name="imu_topic" default="/imu/data"/>
+        <arg name="zed_depth_topic" default="/zed2i/zed_node/depth/depth_registered"/>
+        <arg name="zed_depth_info_topic" default="/zed2i/zed_node/depth/camera_info"/>
+        <arg name="zed_rgb_topic" default="/zed2i/zed_node/left_raw/image_raw_color"/>
+        <arg name="zed_rgb_info_topic" default="/zed2i/zed_node/left/camera_info"/>
+    </include>
+</launch>

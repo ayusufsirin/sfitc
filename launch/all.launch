@@ -15,16 +15,16 @@
 
     <node pkg="sfitc" type="lu.py" name="lidar_upsample" output="screen">
         <rosparam command="load" file="$(find sfitc)/config/lu.yaml"/>
-        <param name="zed_depth_topic" value="$(arg zed_depth_topic)"/>
-        <param name="zed_camera_info_topic" value="$(arg zed_depth_info_topic)"/>
-        <param name="zed_rgb_topic" value="$(arg zed_rgb_topic)"/>
-        <param name="vlp_topic" value="/cumulative_origin_point_cloud"/>
+        <param name="pc_topic" value="$(arg lidar_topic)"/>
         <param name="odom_topic" value="$(arg odom_topic)"/>
     </node>
 
     <node pkg="sfitc" type="pg.py" name="papoulish_gerchberg" output="screen">
         <rosparam command="load" file="$(find sfitc)/config/pg.yaml"/>
-        <param name="pc_topic" value="$(arg lidar_topic)"/>
+        <param name="zed_depth_topic" value="$(arg zed_depth_topic)"/>
+        <param name="zed_camera_info_topic" value="$(arg zed_depth_info_topic)"/>
+        <param name="zed_rgb_topic" value="$(arg zed_rgb_topic)"/>
+        <param name="vlp_topic" value="/cumulative_origin_point_cloud"/>
         <param name="odom_topic" value="$(arg odom_topic)"/>
     </node>
 

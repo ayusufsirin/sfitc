@@ -1,0 +1,22 @@
+<launch>
+  <!-- Defaults set to your topic -->
+  <arg name="image_topic" default="/zed2i/zed_node/left_raw/image_raw_color"/>
+  <arg name="camera_info_topic" default="/zed2i/zed_node/left/camera_info"/>
+  <arg name="frame_id" default="zed2i_left_camera_optical_frame"/>
+  <arg name="node_name" default="sync_camera_info_pub"/>
+
+  <node pkg="sfitc" type="sync_camera_info_pub.py" name="$(arg node_name)" output="screen">
+    <param name="image_topic" value="$(arg image_topic)"/>
+    <param name="camera_info_topic" value="$(arg camera_info_topic)"/>
+
+    <!-- Provide calibration -->
+    <param name="camera_info_file" value="$(find sfitc)/config/zed_left_camera_info.yaml"/>
+
+    <!-- Behavior -->
+    <param name="copy_frame_id" value="true"/>
+    <param name="frame_id" value="$(arg frame_id)"/>         <!-- overrides if set -->
+    <param name="force_dims_from_image" value="true"/>
+    <param name="warn_on_dim_mismatch" value="true"/>
+    <param name="rate_limit_hz" value="0.0"/>                 <!-- 0 = match image rate -->
+  </node>
+</launch>

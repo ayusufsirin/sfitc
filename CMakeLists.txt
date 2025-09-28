@@ -22,6 +22,7 @@ catkin_install_python(PROGRAMS
     scripts/pg.py
     scripts/lu.py
     scripts/odom_to_tf.py
+    scripts/sync_camera_info_pub.py
     DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 

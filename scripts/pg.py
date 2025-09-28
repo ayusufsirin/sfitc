@@ -22,6 +22,9 @@ PUBLISH_PC = False
 PUBLISH_AUX = False
 
 # %%
+rospy.init_node('sf', anonymous=True)
+rospy.set_param('/rosgraph/log_level', logging.DEBUG)
+
 ZED_DEPTH_TOPIC = rospy.get_param("~zed_depth_topic", '/zed2i/zed_node/depth/depth_registered')
 ZED_CAMERA_INFO_TOPIC = rospy.get_param("~zed_camera_info_topic", '/zed2i/zed_node/depth/camera_info')
 ZED_RGB_TOPIC = rospy.get_param("~zed_rgb_topic", '/zed2i/zed_node/left/image_rect_color')
@@ -46,10 +49,10 @@ CURRENT_NCUTOFF = rospy.get_param("~current_ncutoff", 0.16)
 CURRENT_NCUTOFF_L = rospy.get_param("~current_ncutoff_l", 0.08)
 CURRENT_NCUTOFF_H = rospy.get_param("~current_ncutoff_h", 0.08)
 CURRENT_THRESHOLD = rospy.get_param("~current_threshold", 10)
-MORTAL_ROWS_TOP = rospy.get_param("~mortal_rows_top", 250) # 0  # 250
-MORTAL_ROWS_BOTTOM = rospy.get_param("~mortal_rows_bottom", 320) # 20  # 320
-MORTAL_COLUMNS_LEFT = rospy.get_param("~mortal_columns_left", 70) # 500  # 70
-MORTAL_COLUMNS_RIGHT = rospy.get_param("~mortal_columns_right", 10) # 80  # 10
+MORTAL_ROWS_TOP = rospy.get_param("~mortal_rows_top", 250)  # 0  # 250
+MORTAL_ROWS_BOTTOM = rospy.get_param("~mortal_rows_bottom", 320)  # 20  # 320
+MORTAL_COLUMNS_LEFT = rospy.get_param("~mortal_columns_left", 70)  # 500  # 70
+MORTAL_COLUMNS_RIGHT = rospy.get_param("~mortal_columns_right", 10)  # 80  # 10
 ZED_VLP_DIFF_MAX = rospy.get_param("~zed_vlp_diff_max", 50.0)
 
 # %% Hardware specs
@@ -63,7 +66,8 @@ ZED_MAX = rospy.get_param("zed_max", 20)
 ZED_MIN = rospy.get_param("zed_min", 0)
 
 LiDAR_V = rospy.get_param("lidar_v", 16)
-LiDAR_ANGLE = rospy.get_param("lidar_angle", 30.2)  # 0.2 degree precaution TODO: Check if precaution is required and proper
+LiDAR_ANGLE = rospy.get_param("lidar_angle",
+                              30.2)  # 0.2 degree precaution TODO: Check if precaution is required and proper
 LIDAR_MAX = rospy.get_param("lidar_max", 40)
 LIDAR_MIN = rospy.get_param("lidar_min", 0.5)
 
@@ -170,6 +174,7 @@ def depth_to_sph_pts(depth):
 
 lpf_mask = None
 
+
 def brick_wall_lpf_mask(shape, ncutoff):
     # Create a circular mask of the same size as the spectrum
     rows, cols = shape
@@ -190,8 +195,8 @@ def butterworth_lpf_mask(shape, D0, n=2):
     y = cp.arange(rows) - crow
     x = cp.arange(cols) - ccol
     Y, X = cp.meshgrid(y, x, indexing="ij")
-    D = cp.sqrt((Y / crow)**2 + (X / ccol)**2)
-    H = 1 / (1 + (D / D0)**(2 * n))
+    D = cp.sqrt((Y / crow) ** 2 + (X / ccol) ** 2)
+    H = 1 / (1 + (D / D0) ** (2 * n))
     return H.astype(cp.float32)
 
 
@@ -201,8 +206,8 @@ def gaussian_lpf_mask(shape, sigma):
     y = cp.arange(rows) - crow
     x = cp.arange(cols) - ccol
     Y, X = cp.meshgrid(y, x, indexing="ij")
-    D2 = (Y / crow)**2 + (X / ccol)**2
-    H = cp.exp(-D2 / (2 * sigma**2))
+    D2 = (Y / crow) ** 2 + (X / ccol) ** 2
+    H = cp.exp(-D2 / (2 * sigma ** 2))
     return H.astype(cp.float32)
 
 
@@ -343,36 +348,33 @@ def inpaint_depth_opencv(cu_img):
 
     return cp.asarray(inpainted)
 
+
 def inpaint_depth_cupy_nanaware(cu_img, iterations=5):
-   img = cu_img.copy()
-   mask = ~cp.isfinite(img)
+    img = cu_img.copy()
+    mask = ~cp.isfinite(img)
 
-   # Initialize filled image (copy, but NaNs filled with 0 just for convolution math)
-   filled = img.copy()
-   filled[mask] = 0.0
+    # Initialize filled image (copy, but NaNs filled with 0 just for convolution math)
+    filled = img.copy()
+    filled[mask] = 0.0
 
-   for _ in range(iterations):
-       kernel = cp.array([[0, 1, 0],
-                          [1, 0, 1],
-                          [0, 1, 0]], dtype=cp.float32)
+    for _ in range(iterations):
+        kernel = cp.array([[0, 1, 0],
+                           [1, 0, 1],
+                           [0, 1, 0]], dtype=cp.float32)
 
-       valid = cp.isfinite(filled)
-       weight = cupyx.scipy.ndimage.convolve(valid.astype(cp.float32), kernel, mode='constant', cval=0)
-       total = cupyx.scipy.ndimage.convolve(cp.nan_to_num(filled), kernel, mode='constant', cval=0)
+        valid = cp.isfinite(filled)
+        weight = cupyx.scipy.ndimage.convolve(valid.astype(cp.float32), kernel, mode='constant', cval=0)
+        total = cupyx.scipy.ndimage.convolve(cp.nan_to_num(filled), kernel, mode='constant', cval=0)
 
-       update = total / (weight + 1e-6)
+        update = total / (weight + 1e-6)
 
-       # Update only previously masked regions
-       filled[mask] = update[mask]
+        # Update only previously masked regions
+        filled[mask] = update[mask]
 
-   return filled
+    return filled
 
 
 # %%
-rospy.init_node('sf', anonymous=True)
-rospy.set_param('/rosgraph/log_level', logging.DEBUG)
-rospy.set_param('/use_sim_time', True)
-
 # Global variables for performance logging
 processing_times = []
 frame_counter = 0
@@ -464,6 +466,7 @@ def cart_pts_to_pc_msg(cart_pts, header):
     pc_to_msg_time_ms = (pc_to_msg_end_time - pc_to_msg_start_time) * 1000
     return pc_msg
 
+
 def cart_pts_to_depth_image(cart_pts, camera_info_msg, image_shape):
     """
     Vectorized projection of 3D points to a depth image using camera intrinsics.
@@ -513,6 +516,7 @@ def cart_pts_to_depth_image(cart_pts, camera_info_msg, image_shape):
 
     return depth_img
 
+
 def depth_to_cart_pts(depth, camera_info_msg):
     # Get camera intrinsics from CameraInfo message
     fx = camera_info_msg.K[0]
@@ -543,6 +547,7 @@ def depth_to_cart_pts(depth, camera_info_msg):
 
     cart_pts = cart_pts[valid_mask]
     return cart_pts
+
 
 # %% Subscriber and Synchronizer Setup
 
@@ -914,6 +919,14 @@ vlp_sub = message_filters.Subscriber(VLP_TOPIC, PointCloud2)
 rgb_sub = message_filters.Subscriber(ZED_RGB_TOPIC, Image)
 cam_info_sub = message_filters.Subscriber(ZED_CAMERA_INFO_TOPIC, CameraInfo)
 odom_sub = message_filters.Subscriber(ODOM_TOPIC, Odometry)
+
+rospy.loginfo(f"Subscribing to topics...\n"
+              f"{ZED_DEPTH_TOPIC}\n"
+              f"{VLP_TOPIC}\n"
+              f"{ZED_RGB_TOPIC}\n"
+              f"{ZED_CAMERA_INFO_TOPIC}\n"
+              f"{ODOM_TOPIC}\n"
+              )
 
 # Create an ApproximateTimeSynchronizer
 # queue_size: How many sets of messages to buffer

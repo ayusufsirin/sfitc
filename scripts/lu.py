@@ -47,7 +47,6 @@ class PointCloudTransformer:
         self.pc_history_size = rospy.get_param("~pc_history_size", 10)
         self.pc_topic = rospy.get_param("~pc_topic", "/velodyne_points")
         self.odom_topic = rospy.get_param("~odom_topic", "/jackal_velocity_controller/odom")
-        self.odom_topic = rospy.get_param("~odom_topic_transformed", "/jackal_velocity_controller/odom")
         self.publish_subtopics = rospy.get_param("~publish_subtopics", False)
         self.transformed_point_cloud = rospy.get_param("~point_cloud_transformed", "/transformed_point_cloud")
         self.cumulative_point_cloud = rospy.get_param("~point_cloud_cumulative", "/cumulative_point_cloud")

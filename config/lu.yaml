@@ -1,26 +1,7 @@
-zed_depth_topic: '/zed2i/zed_node/depth/depth_registered'
-zed_camera_info_topic: '/zed2i/zed_node/depth/camera_info'
-zed_rgb_topic: '/zed2i/zed_node/left/image_rect_color'
-vlp_topic: "/cumulative_origin_point_cloud"
-odom_topic: '/jackal_velocity_controller/odom'
-
-vlp_depth_topic: "/islam/vlp_depth"
-pg_depth_topic: "/islam/pg_depth"
-pg_camera_info_topic: '/islam/pg_camera_info'
-pg_rgb_topic: '/islam/pg_rgb'
-pg_odom_topic: '/islam/pg_odom'
-pg_fused_pc_topic: "/islam/pg_fused_pointcloud"
-zed_pc_topic: "/islam/zed_pointcloud"
-zed_original_pc_topic: "/islam/zed_original_pointcloud"
-vlp_filtered_pc_topic: "/islam/vlp_filtered_pointcloud"
-vlp_debug_pc_topic: "/islam/vlp_debug_pointcloud"
-
-current_ncutoff: 0.16
-current_ncutoff_l: 0.08
-current_ncutoff_h: 0.08
-current_threshold: 10
-mortal_rows_top: 250
-mortal_rows_bottom: 320
-mortal_columns_left: 70
-mortal_columns_right: 10
-zed_vlp_diff_max: 50.0
+pc_history_size: 10
+pc_topic: "/velodyne_points"
+odom_topic: "/jackal_velocity_controller/odom"
+publish_subtopics: False
+point_cloud_transformed: "/transformed_point_cloud"
+point_cloud_cumulative: "/cumulative_point_cloud"
+point_cloud_cumulative_origin: "/cumulative_origin_point_cloud"
