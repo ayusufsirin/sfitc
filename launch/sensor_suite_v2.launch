@@ -1,4 +1,29 @@
 <launch>
+    <arg name="rviz" default="true"/>
+    <param name="/use_sim_time" value="true"/>
+
+    <!-- Static transform -->
+    <node name="transform_map_to_odom" pkg="tf" type="static_transform_publisher" args="0 0 0 0 0 0 map odom 100"/>
+    <node name="transform_base_link_to_imu_link" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.0400  0.0000  0.3787  0.0000 0.0000  0.0000  1.0000  base_link        imu_link"/>
+    <node name="transform_base_link_to_velodyne" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.0400  0.0000  0.3787  0.0000 0.0000  0.0000  1.0000  base_link        velodyne"/>
+    <node name="transform_velodyne_to_gps_rtk" pkg="tf2_ros" type="static_transform_publisher"
+          args="-0.2200 0.0000  0.1530  0.0000 0.0000  0.0000  1.0000  velodyne         gps_rtk"/>
+    <node name="transform_map_to_rtk_path_frame" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.0000  0.0000  0.0000  0.0000 0.0000  0.0000  1.0000   map              rtk_path_frame"/>
+    <node name="transform_velodyne_to_zed2i_base_link" pkg="tf2_ros" type="static_transform_publisher"
+          args="-0.0663 0.0956  -0.0161 0.0020 -0.0081 0.0031  1.0000  velodyne    zed2i_base_link"/>
+    <node name="transform_zed2i_base_link_to_zed2i_rgb_left" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.0000  0.0000  0.0000 0.0000 0.0000 0.0000  1.0000     zed2i_base_link  zed2i_rgb_left"/>
+    <node name="transform_zed2i_base_link_to_zed2i_left_camera_optical_frame" pkg="tf2_ros"
+          type="static_transform_publisher"
+          args="0.0000  0.0000  0.0000 0.0000 0.0000 0.0000  1.0000     zed2i_base_link  zed2i_left_camera_optical_frame"/>
+    <node name="transform_zed2i_base_link_to_zed2i_imu_link" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.0000 0.0000  0.0000 0.0000 0.0000 0.0000  1.0000     zed2i_base_link  zed2i_imu_link"/>
+    <node name="transform_zed2i_rgb_left_to_zed2i_rgb_right" pkg="tf2_ros" type="static_transform_publisher"
+          args="0.1198  -0.0003 -0.0046 0.0013 0.0013  0.0000  1.0000  zed2i_rgb_left   zed2i_rgb_right"/>
+
     <include file="$(find sfitc)/launch/sync_camera_info_from_image.launch">
         <arg name="image_topic" default="/zed2i/zed_node/left_raw/image_raw_color"/>
         <arg name="camera_info_topic" default="/zed2i/zed_node/left/camera_info"/>
@@ -9,13 +34,23 @@
         <arg name="camera_info_topic" default="/zed2i/zed_node/depth/camera_info"/>
         <arg name="node_name" default="depth_info_pub"/>
     </include>
+
     <include file="$(find sfitc)/launch/all.launch">
+        <arg name="use_zed" default="false"/>
+        <arg name="use_pg" default="true"/>
+
         <arg name="lidar_topic" default="/velodyne_points"/>
         <arg name="odom_topic" default="/zed2i/zed_node/odom"/>
         <arg name="imu_topic" default="/imu/data"/>
+        <!--        <arg name="imu_topic" default="/zed2i/zed_node/imu/data_raw"/>-->
+        <!--        <arg name="imu_topic" default="/unitree/imu_raw"/>-->
         <arg name="zed_depth_topic" default="/zed2i/zed_node/depth/depth_registered"/>
         <arg name="zed_depth_info_topic" default="/zed2i/zed_node/depth/camera_info"/>
         <arg name="zed_rgb_topic" default="/zed2i/zed_node/left_raw/image_raw_color"/>
         <arg name="zed_rgb_info_topic" default="/zed2i/zed_node/left/camera_info"/>
     </include>
+
+    <group if="$(arg rviz)">
+        <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz" args="-d $(find sfitc)/rviz_cfg/sensor_suite_v2.rviz"/>
+    </group>
 </launch>
