@@ -1,0 +1,22 @@
+<launch>
+  <!-- 90° rotation between odom and odom90 (RPY: 0 1.57079632679 0) -->
+  <node name="transform_odom_to_odom90"
+        pkg="tf2_ros"
+        type="static_transform_publisher"
+        args="0 0 0 0 1.57079632679 0 odom odom90"
+        output="screen" />
+
+  <!-- PG odometry republished in frame odom90 -->
+  <node name="pg_odom90_transformer"
+        pkg="topic_tools"
+        type="transform"
+        output="screen"
+        args="/pg/rtabmap/odom /pg/rtabmap/odom90 nav_msgs/Odometry &quot;nav_msgs.msg.Odometry(header=std_msgs.msg.Header(seq=m.header.seq, stamp=m.header.stamp, frame_id='odom90'), child_frame_id=m.child_frame_id, pose=geometry_msgs.msg.PoseWithCovariance(pose=m.pose.pose, covariance=m.pose.covariance), twist=m.twist)&quot; --import nav_msgs std_msgs geometry_msgs" />
+
+  <!-- ZED odometry republished in frame odom90 -->
+  <node name="zed_odom90_transformer"
+        pkg="topic_tools"
+        type="transform"
+        output="screen"
+        args="/zed/rtabmap/odom /zed/rtabmap/odom90 nav_msgs/Odometry &quot;nav_msgs.msg.Odometry(header=std_msgs.msg.Header(seq=m.header.seq, stamp=m.header.stamp, frame_id='odom90'), child_frame_id=m.child_frame_id, pose=geometry_msgs.msg.PoseWithCovariance(pose=m.pose.pose, covariance=m.pose.covariance), twist=m.twist)&quot; --import nav_msgs std_msgs geometry_msgs" />
+</launch>
