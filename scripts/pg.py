@@ -55,6 +55,13 @@ MORTAL_COLUMNS_LEFT = rospy.get_param("~mortal_columns_left", 70)  # 500  # 70
 MORTAL_COLUMNS_RIGHT = rospy.get_param("~mortal_columns_right", 10)  # 80  # 10
 ZED_VLP_DIFF_MAX = rospy.get_param("~zed_vlp_diff_max", 50.0)
 
+# Make LPF filter type configurable:
+#   "gaussian"   (default, uses CURRENT_NCUTOFF as sigma)
+#   "butterworth" (uses CURRENT_NCUTOFF as D0, and BUTTERWORTH_ORDER)
+#   "brick_wall" (uses CURRENT_NCUTOFF as normalized cutoff radius)
+FILTER_TYPE = rospy.get_param("~filter_type", "gaussian")          # "gaussian" | "butterworth" | "brick_wall"
+BUTTERWORTH_ORDER = rospy.get_param("~butterworth_order", 3)
+
 # %% Hardware specs
 # TODO: Check real specs
 
@@ -173,6 +180,7 @@ def depth_to_sph_pts(depth):
 # %%
 
 lpf_mask = None
+lpf_mask_config = None  # cache key: (shape, FILTER_TYPE, ncutoff, BUTTERWORTH_ORDER if used)
 
 
 def brick_wall_lpf_mask(shape, ncutoff):
@@ -218,11 +226,29 @@ def lpf(img, ncutoff):
     # Shift the zero frequency component to the center of the spectrum
     fshift = cp.fft.fftshift(f)
 
-    global lpf_mask
-    if lpf_mask is None:
-        # lpf_mask = brick_wall_lpf_mask(img.shape, ncutoff)
-        # lpf_mask = butterworth_lpf_mask(img.shape, D0=ncutoff, n=3)
-        lpf_mask = gaussian_lpf_mask(img.shape, sigma=ncutoff)
+    global lpf_mask, lpf_mask_config
+
+    # Build a cache key so the mask is recomputed when shape, type, or params change
+    if FILTER_TYPE.lower() == "butterworth":
+        mask_cfg = (img.shape, "butterworth", float(ncutoff), int(BUTTERWORTH_ORDER))
+    else:
+        mask_cfg = (img.shape, FILTER_TYPE.lower(), float(ncutoff))
+
+    if lpf_mask is None or lpf_mask_config != mask_cfg:
+        ft = FILTER_TYPE.lower()
+        if ft == "brick_wall":
+            lpf_mask = brick_wall_lpf_mask(img.shape, ncutoff)
+        elif ft == "butterworth":
+            lpf_mask = butterworth_lpf_mask(img.shape, D0=ncutoff, n=BUTTERWORTH_ORDER)
+        elif ft == "gaussian":
+            lpf_mask = gaussian_lpf_mask(img.shape, sigma=ncutoff)
+        else:
+            rospy.logwarn_once(
+                f"[pg] Unknown filter_type '{FILTER_TYPE}', falling back to Gaussian LPF."
+            )
+            lpf_mask = gaussian_lpf_mask(img.shape, sigma=ncutoff)
+
+        lpf_mask_config = mask_cfg
 
     # Apply the mask to the shifted spectrum
     fshift_filtered = fshift * lpf_mask

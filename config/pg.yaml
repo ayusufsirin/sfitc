@@ -24,3 +24,10 @@ mortal_rows_bottom: 320
 mortal_columns_left: 70
 mortal_columns_right: 10
 zed_vlp_diff_max: 50.0
+
+# Low-pass filter configuration:
+#   gaussian    (uses current_ncutoff as sigma)
+#   butterworth (uses current_ncutoff as D0, and butterworth_order)
+#   brick_wall  (uses current_ncutoff as normalized cutoff radius)
+filter_type: "gaussian"
+butterworth_order: 3

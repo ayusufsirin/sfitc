@@ -1,7 +1,7 @@
-pc_history_size: 10
+pc_history_size: 1
 pc_topic: "/velodyne_points"
 odom_topic: "/jackal_velocity_controller/odom"
-publish_subtopics: False
+publish_subtopics: True
 point_cloud_transformed: "/transformed_point_cloud"
 point_cloud_cumulative: "/cumulative_point_cloud"
 point_cloud_cumulative_origin: "/cumulative_origin_point_cloud"
