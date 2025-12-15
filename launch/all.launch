@@ -53,7 +53,7 @@
             <arg name="depth_topic" value="$(arg zed_depth_topic)"/>
             <arg name="camera_info_topic" value="$(arg zed_rgb_info_topic)"/>
             <arg name="depth_camera_info_topic" value="$(arg zed_depth_info_topic)"/>
-            <arg name="imu_topic" value="$(arg imu_topic)"/>
+<!--             <arg name="imu_topic" value="$(arg imu_topic)"/> -->
 
             <!-- Common behavior -->
             <arg name="frame_id" value="base_link"/>
@@ -61,7 +61,7 @@
             <arg name="use_sim_time" value="true"/>
             <arg name="approx_sync" value="true"/>
             <arg name="approx_sync_max_interval" value="0.05"/>
-            <arg name="wait_imu_to_init" value="true"/>
+            <arg name="wait_imu_to_init" value="false"/>
             <arg name="publish_tf_odom" value="false"/>
             <arg name="publish_tf_map" value="false"/>
             <arg name="visual_odometry" value="true"/>
@@ -82,7 +82,7 @@
             <!-- You used ZED2i info/IMU with PG in your command; keeping that here -->
             <arg name="camera_info_topic" value="$(arg zed_rgb_info_topic)"/>
             <arg name="depth_camera_info_topic" value="$(arg zed_depth_info_topic)"/>
-            <arg name="imu_topic" value="$(arg imu_topic)"/>
+<!--             <arg name="imu_topic" value="$(arg imu_topic)"/> -->
 
             <!-- Common behavior -->
             <arg name="frame_id" value="base_link"/>
@@ -90,7 +90,7 @@
             <arg name="use_sim_time" value="true"/>
             <arg name="approx_sync" value="true"/>
             <arg name="approx_sync_max_interval" value="0.05"/>
-            <arg name="wait_imu_to_init" value="true"/>
+            <arg name="wait_imu_to_init" value="false"/>
             <arg name="publish_tf_odom" value="false"/>
             <arg name="publish_tf_map" value="false"/>
             <arg name="visual_odometry" value="true"/>
