@@ -31,4 +31,4 @@ exact commit used for its final archival state.
 
 ## License
 
-GNU General Public License v3.0.
+BSD, matching the original ROS package manifest.
