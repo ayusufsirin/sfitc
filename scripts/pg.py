@@ -726,8 +726,8 @@ def synchronized_callback(
     vlp_depth_cropped[cp.abs(zed_depth_cropped - vlp_depth_cropped) > ZED_VLP_DIFF_MAX] = cp.nan
 
     # %% PG
-    # pg_depth_cropped = pg(zed_depth_cropped.copy(), vlp_depth_cropped.copy(), threshold=CURRENT_THRESHOLD)
-    pg_depth_cropped = vlp_depth_cropped.copy()
+    pg_depth_cropped = pg(zed_depth_cropped.copy(), vlp_depth_cropped.copy(), threshold=CURRENT_THRESHOLD)
+    # pg_depth_cropped = vlp_depth_cropped.copy()
 
     # Zero padding
     zed_depth = cp.pad(
@@ -791,7 +791,8 @@ def synchronized_callback(
 
         # Create PointCloud2 message
         header = zed_img_msg.header
-        header.frame_id = zed_depth_frame_id  # pg_camera_info_msg.header.frame_id # Ensure frame_id is correct (usually camera_link/optical_frame)
+        # pg_camera_info_msg.header.frame_id # Ensure frame_id is correct (usually camera_link/optical_frame)
+        header.frame_id = zed_depth_frame_id
 
         pts_to_pc_start_time = time.time()
         if PUBLISH_PC:
