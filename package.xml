@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
 <package format="2">
     <name>sfitc</name>
-    <version>0.1.0</version>
-    <description>TODO: define</description>
+    <version>1.0.0</version>
+    <description>Archived ROS 1 iterative stereo-camera and LiDAR depth fusion package.</description>
 
-    <maintainer email="you@example.com">Your Name</maintainer>
-    <license>BSD</license>
+    <maintainer email="ayusufsirin@gmail.com">Ahmet Yusuf Sirin</maintainer>
+    <license>GPL-3.0-only</license>
 
     <buildtool_depend>catkin</buildtool_depend>
 
